@@ -20,7 +20,7 @@ const RADIO_CLASS_NAME =
   "peer absolute inset-0 z-10 m-0 cursor-pointer appearance-none rounded-full opacity-0 disabled:cursor-not-allowed";
 
 const SWATCH_CLASS_NAME =
-  "flex h-7 items-center rounded-full border-2 transition-shadow peer-checked:ring-2 peer-checked:ring-foreground peer-checked:ring-offset-2 peer-checked:ring-offset-background peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ring peer-disabled:cursor-not-allowed peer-disabled:opacity-50";
+  "flex h-6 items-center rounded-full border-2 transition-shadow peer-checked:ring-2 peer-checked:ring-foreground peer-checked:ring-offset-2 peer-checked:ring-offset-background peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ring peer-disabled:cursor-not-allowed peer-disabled:opacity-50";
 
 type CategoryColorFieldProps = {
   categoryName: string;
@@ -51,7 +51,7 @@ export function CategoryColorField({
         <div
           role="radiogroup"
           aria-labelledby={labelId}
-          className="flex flex-wrap items-center gap-2"
+          className="flex flex-wrap items-center gap-1.5"
         >
           <label className="relative">
             <input
@@ -65,7 +65,7 @@ export function CategoryColorField({
             <span
               className={cn(
                 SWATCH_CLASS_NAME,
-                "gap-1.5 border-border bg-background pr-2.5 pl-1 text-xs font-medium",
+                "mr-1 gap-1.5 border-border bg-background pr-2 pl-0.5 text-xs font-medium",
               )}
             >
               <span
@@ -89,7 +89,7 @@ export function CategoryColorField({
               />
               <span
                 aria-hidden
-                className={cn(SWATCH_CLASS_NAME, "w-7")}
+                className={cn(SWATCH_CLASS_NAME, "w-6")}
                 style={swatchStyle(previewName, hue)}
               />
             </label>
