@@ -3,6 +3,14 @@
 
 
 
+
+## 0.5.0
+<sub>2026-12-18</sub>
+
+- *(minor)*
+  Categories can override their label color from the edit dialog. Pick a preset hue or fine-tune it with a slider, and the color shows on badges, overview charts, the monthly review and trips. Choosing "Automatisk" returns to the name-based color.
+- *(patch)* Moved the in-app feedback chat to TanStack AI.
+
 ## 0.4.1
 <sub>2026-10-25</sub>
 
