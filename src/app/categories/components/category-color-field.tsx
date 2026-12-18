@@ -6,11 +6,27 @@ import {
   FieldDescription,
   FieldTitle,
 } from "@/components/ui/field";
-import { getCategoryColor } from "@/lib/category-color";
+import {
+  getCategoryColor,
+  isUncategorizedCategoryName,
+} from "@/lib/category-color";
 import { getDeterministicColorFromText } from "@/lib/deterministic-color";
 import { cn } from "@/lib/utils";
 
-const PRESET_HUES = Array.from({ length: 12 }, (_, index) => index * 30);
+const PRESET_HUES = [
+  { hue: 0, name: "Rosa" },
+  { hue: 30, name: "Korall" },
+  { hue: 60, name: "Oransje" },
+  { hue: 90, name: "Sennep" },
+  { hue: 120, name: "Oliven" },
+  { hue: 150, name: "Grønn" },
+  { hue: 180, name: "Blågrønn" },
+  { hue: 210, name: "Turkis" },
+  { hue: 240, name: "Blå" },
+  { hue: 270, name: "Lavendel" },
+  { hue: 300, name: "Lilla" },
+  { hue: 330, name: "Magenta" },
+] as const;
 
 const HUE_TRACK = `linear-gradient(to right, ${[0, 60, 120, 180, 240, 300, 360]
   .map((hue) => `oklch(64% 0.14 ${hue})`)
@@ -40,6 +56,20 @@ export function CategoryColorField({
   const previewName = categoryName.trim() || "Kategori";
   const automaticHue = getDeterministicColorFromText(previewName).hue;
   const sliderHue = colorHue ?? automaticHue;
+
+  if (isUncategorizedCategoryName(previewName)) {
+    return (
+      <Field>
+        <div className="flex items-center justify-between gap-3">
+          <FieldTitle>Farge</FieldTitle>
+          <CategoryBadge label={previewName} />
+        </div>
+        <FieldDescription>
+          {previewName} har alltid en nøytral grå farge.
+        </FieldDescription>
+      </Field>
+    );
+  }
 
   return (
     <Field>
@@ -76,13 +106,13 @@ export function CategoryColorField({
               Automatisk
             </span>
           </label>
-          {PRESET_HUES.map((hue) => (
-            <label key={hue} className="relative">
+          {PRESET_HUES.map(({ hue, name }) => (
+            <label key={hue} className="relative" title={name}>
               <input
                 type="radio"
                 name={radioName}
                 className={RADIO_CLASS_NAME}
-                aria-label={`Nyanse ${hue}°`}
+                aria-label={name}
                 checked={colorHue === hue}
                 onChange={() => onColorHueChange(hue)}
                 disabled={disabled}
@@ -103,7 +133,9 @@ export function CategoryColorField({
             step={1}
             value={sliderHue}
             aria-label="Egendefinert nyanse"
-            aria-valuetext={`Nyanse ${sliderHue}°`}
+            aria-valuetext={
+              colorHue === null ? `Automatisk, ${sliderHue}°` : `${sliderHue}°`
+            }
             onChange={(event) => onColorHueChange(Number(event.target.value))}
             disabled={disabled}
             className="h-2 flex-1 cursor-pointer appearance-none rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-foreground [&::-moz-range-thumb]:bg-background [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-foreground [&::-webkit-slider-thumb]:bg-background"

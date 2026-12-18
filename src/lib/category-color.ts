@@ -18,10 +18,14 @@ const UNCATEGORIZED_COLOR = {
   darkTextColor: "#f5f5f5",
 };
 
-export function getCategoryColor(label: string, colorHue?: number | null) {
-  const normalized = label.trim().toLowerCase();
+export function isUncategorizedCategoryName(label: string) {
+  return (
+    label.trim().toLowerCase() === UNCATEGORIZED_CATEGORY_NAME.toLowerCase()
+  );
+}
 
-  if (normalized === UNCATEGORIZED_CATEGORY_NAME.toLowerCase()) {
+export function getCategoryColor(label: string, colorHue?: number | null) {
+  if (isUncategorizedCategoryName(label)) {
     return UNCATEGORIZED_COLOR;
   }
 

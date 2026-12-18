@@ -4,7 +4,6 @@ import {
   Outlet,
   Scripts,
 } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
 import type { ReactNode } from "react";
 import faviconUrl from "@/app/favicon.ico?url";
 import appCss from "@/app/globals.css?url";
@@ -12,23 +11,11 @@ import { CategoryColorsProvider } from "@/components/category-colors";
 import { FeedbackWidget } from "@/components/feedback/feedback-widget";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
-import { loadCategoryColorHues } from "@/lib/categories/load-category-color-hues";
-import { resolveFeedbackAvailability } from "@/lib/feedback/agent";
-import { prisma } from "@/lib/prisma";
-import { getSentryEnvironment } from "@/lib/sentry/environment";
 import { SIDEBAR_BOOT_SCRIPT } from "@/lib/sidebar-state";
 import { PALETTE_BOOT_SCRIPT } from "@/lib/theme-palettes";
+import { getCategoryColorHues, getShellFlags } from "./-shell/-server";
 import { AppSidebar } from "./-shell/app-sidebar";
 import fontsCss from "./-shell/fonts.css?url";
-
-const getShellFlags = createServerFn({ method: "GET" }).handler(() => ({
-  feedbackEnabled: resolveFeedbackAvailability().enabled,
-  sentryEnvironment: getSentryEnvironment(),
-}));
-
-const getCategoryColorHues = createServerFn({ method: "GET" }).handler(() =>
-  loadCategoryColorHues(prisma),
-);
 
 export const Route = createRootRoute({
   loader: async () => {

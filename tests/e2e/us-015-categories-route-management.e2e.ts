@@ -914,7 +914,7 @@ test("overrides a category's color with a chosen hue and resets it to automatic"
   const colors = dialog.getByRole("radiogroup", { name: "Farge" });
 
   await expect(colors.getByRole("radio", { name: "Automatisk" })).toBeChecked();
-  await colors.getByRole("radio", { name: "Nyanse 120°" }).check();
+  await colors.getByRole("radio", { name: "Oliven" }).check();
   await expect(
     dialog.getByRole("slider", { name: "Egendefinert nyanse" }),
   ).toHaveValue("120");
@@ -931,9 +931,7 @@ test("overrides a category's color with a chosen hue and resets it to automatic"
   await expect(foodBadge).toHaveCSS("background-color", "oklch(0.64 0.14 120)");
 
   dialog = await openEditDialog(page, "Food");
-  await expect(
-    dialog.getByRole("radio", { name: "Nyanse 120°" }),
-  ).toBeChecked();
+  await expect(dialog.getByRole("radio", { name: "Oliven" })).toBeChecked();
   await dialog.getByRole("radio", { name: "Automatisk" }).check();
   await dialog.getByRole("button", { name: "Lagre" }).click();
 
