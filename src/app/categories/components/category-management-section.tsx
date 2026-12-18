@@ -44,6 +44,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import type { Category } from "../categories-manager.types";
 import { hasClassifierHint } from "../categories-manager.utils";
+import { CategoryColorField } from "./category-color-field";
 import { ClassifierHintEditor } from "./hint-editor/classifier-hint-editor";
 import type { HintDraft, HintDraftAction } from "./hint-editor/hint-draft";
 
@@ -71,6 +72,7 @@ type CategoryManagementSectionProps = {
   onNewCategoryClassifierHintChange: (value: string) => void;
   editingCategoryId: string | null;
   editCategoryName: string;
+  editCategoryColorHue: number | null;
   hintDraft: HintDraft | null;
   onHintAction: (action: HintDraftAction) => void;
   onCreateCategory: () => void;
@@ -78,6 +80,7 @@ type CategoryManagementSectionProps = {
   onStartRenameCategory: (category: Category) => void;
   onCancelRenameCategory: () => void;
   onEditCategoryNameChange: (value: string) => void;
+  onEditCategoryColorHueChange: (value: number | null) => void;
   onRenameCategory: (categoryId: string) => void;
 };
 
@@ -93,6 +96,7 @@ export function CategoryManagementSection({
   onNewCategoryClassifierHintChange,
   editingCategoryId,
   editCategoryName,
+  editCategoryColorHue,
   hintDraft,
   onHintAction,
   onCreateCategory,
@@ -100,6 +104,7 @@ export function CategoryManagementSection({
   onStartRenameCategory,
   onCancelRenameCategory,
   onEditCategoryNameChange,
+  onEditCategoryColorHueChange,
   onRenameCategory,
 }: CategoryManagementSectionProps) {
   const missingHintCount = categories.filter(
@@ -222,7 +227,10 @@ export function CategoryManagementSection({
                   <TableRow key={category.id}>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <CategoryBadge label={category.name} />
+                        <CategoryBadge
+                          label={category.name}
+                          colorHue={category.colorHue}
+                        />
                         {hasClassifierHint(category) ? null : (
                           <Badge variant="outline">Mangler hint</Badge>
                         )}
@@ -297,8 +305,9 @@ export function CategoryManagementSection({
           <DialogHeader>
             <DialogTitle>Rediger kategori</DialogTitle>
             <DialogDescription>
-              Oppdater kategorinavnet og klassifiseringshintet. Eksisterende
-              koblinger til transaksjoner og regler beholder samme kategori-ID.
+              Oppdater kategorinavnet, fargen og klassifiseringshintet.
+              Eksisterende koblinger til transaksjoner og regler beholder samme
+              kategori-ID.
             </DialogDescription>
           </DialogHeader>
 
@@ -319,6 +328,16 @@ export function CategoryManagementSection({
               />
             </FieldContent>
           </Field>
+
+          <CategoryColorField
+            categoryName={editCategoryName}
+            colorHue={editCategoryColorHue}
+            onColorHueChange={onEditCategoryColorHueChange}
+            disabled={
+              editingCategoryId !== null &&
+              busyKey === `rename-category-${editingCategoryId}`
+            }
+          />
 
           {hintDraft ? (
             <ClassifierHintEditor

@@ -12,6 +12,7 @@ export type Category = {
   name: string;
   kind: CategoryKind;
   classifierHint: string | null;
+  colorHue: number | null;
 };
 
 export type CategoryRule = {
