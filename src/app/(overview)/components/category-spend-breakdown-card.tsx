@@ -1,11 +1,11 @@
 import { XIcon } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
+import { useCategoryColor } from "@/components/category-colors";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { getCategoryColor } from "@/lib/category-color";
 import {
   averageSpend,
   buildCategoryLedger,
@@ -126,6 +126,7 @@ export function CategorySpendBreakdownCard({
   categoryBreakdown,
   filterKey,
 }: CategorySpendBreakdownCardProps) {
+  const categoryColor = useCategoryColor();
   const [view, setView] = useState<CategoryView>("list");
   const [sort, setSort] = useState<CategorySort>("amount");
   const [mergeSmall, setMergeSmall] = useState(true);
@@ -248,7 +249,7 @@ export function CategorySpendBreakdownCard({
                   aria-hidden
                   className="size-2.5 shrink-0 rounded-[3px]"
                   style={{
-                    backgroundColor: getCategoryColor(row.categoryName)
+                    backgroundColor: categoryColor(row.categoryName)
                       .backgroundColor,
                   }}
                 />

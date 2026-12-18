@@ -8,10 +8,13 @@ import { createServerFn } from "@tanstack/react-start";
 import type { ReactNode } from "react";
 import faviconUrl from "@/app/favicon.ico?url";
 import appCss from "@/app/globals.css?url";
+import { CategoryColorsProvider } from "@/components/category-colors";
 import { FeedbackWidget } from "@/components/feedback/feedback-widget";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { loadCategoryColorHues } from "@/lib/categories/load-category-color-hues";
 import { resolveFeedbackAvailability } from "@/lib/feedback/agent";
+import { prisma } from "@/lib/prisma";
 import { getSentryEnvironment } from "@/lib/sentry/environment";
 import { SIDEBAR_BOOT_SCRIPT } from "@/lib/sidebar-state";
 import { PALETTE_BOOT_SCRIPT } from "@/lib/theme-palettes";
@@ -23,9 +26,21 @@ const getShellFlags = createServerFn({ method: "GET" }).handler(() => ({
   sentryEnvironment: getSentryEnvironment(),
 }));
 
+const getCategoryColorHues = createServerFn({ method: "GET" }).handler(() =>
+  loadCategoryColorHues(prisma),
+);
+
 export const Route = createRootRoute({
-  loader: () => getShellFlags(),
-  // Server env only changes on restart, so client navigations reuse the first answer.
+  loader: async () => {
+    const [shellFlags, categoryColorHues] = await Promise.all([
+      getShellFlags(),
+      getCategoryColorHues(),
+    ]);
+    return { ...shellFlags, categoryColorHues };
+  },
+  // Server env changes only on restart, and category colors only through
+  // mutations that call router.invalidate(), which reruns this loader. Plain
+  // client navigations reuse the last answer.
   staleTime: Number.POSITIVE_INFINITY,
   head: ({ loaderData }) => ({
     meta: [
@@ -73,7 +88,7 @@ function NotFound() {
 }
 
 function RootDocument({ children }: { children: ReactNode }) {
-  const { feedbackEnabled } = Route.useLoaderData();
+  const { feedbackEnabled, categoryColorHues } = Route.useLoaderData();
 
   return (
     <html lang="nb" suppressHydrationWarning>
@@ -96,14 +111,16 @@ function RootDocument({ children }: { children: ReactNode }) {
           disableTransitionOnChange
           storageKey="inflation-station-theme"
         >
-          <div className="flex min-h-screen">
-            <AppSidebar />
-            <div className="flex min-w-0 flex-1 flex-col">
-              {children}
-              <Toaster richColors />
-              {feedbackEnabled ? <FeedbackWidget /> : null}
+          <CategoryColorsProvider hues={categoryColorHues}>
+            <div className="flex min-h-screen">
+              <AppSidebar />
+              <div className="flex min-w-0 flex-1 flex-col">
+                {children}
+                <Toaster richColors />
+                {feedbackEnabled ? <FeedbackWidget /> : null}
+              </div>
             </div>
-          </div>
+          </CategoryColorsProvider>
         </ThemeProvider>
         <Scripts />
       </body>

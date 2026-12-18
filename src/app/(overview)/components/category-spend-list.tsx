@@ -1,5 +1,6 @@
 import { EyeOffIcon } from "lucide-react";
 import { Fragment } from "react";
+import { useCategoryColor } from "@/components/category-colors";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -9,7 +10,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getCategoryColor } from "@/lib/category-color";
 import { cn } from "@/lib/utils";
 import {
   averageSpend,
@@ -40,6 +40,7 @@ export function CategorySpendList({
   canHide,
   onHide,
 }: CategorySpendListProps) {
+  const categoryColor = useCategoryColor();
   const { rows, cutAfterIndex } = ledger;
 
   return (
@@ -62,7 +63,7 @@ export function CategorySpendList({
       <TableBody>
         {rows.map((row, index) => {
           const key = getCategoryKey(row);
-          const color = getCategoryColor(row.categoryName).backgroundColor;
+          const color = categoryColor(row.categoryName).backgroundColor;
           const isPastCut = cutAfterIndex !== null && index > cutAfterIndex;
 
           return (
