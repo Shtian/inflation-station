@@ -1,9 +1,10 @@
 import { CategoryBadge } from "@/components/category-badge";
-import { getCategoryColor } from "@/lib/category-color";
+import { useCategoryColor } from "@/components/category-colors";
 import type { CategoryCost } from "@/lib/trips/summary";
 import { formatAmount } from "../format";
 
 export function CategoryBreakdown({ items }: { items: CategoryCost[] }) {
+  const categoryColor = useCategoryColor();
   const largest = Math.max(...items.map((item) => item.costNok), 0);
 
   return (
@@ -23,8 +24,7 @@ export function CategoryBreakdown({ items }: { items: CategoryCost[] }) {
               className="h-full rounded-full"
               style={{
                 width: `${largest > 0 ? Math.max((item.costNok / largest) * 100, 0) : 0}%`,
-                backgroundColor: getCategoryColor(item.categoryName)
-                  .borderColor,
+                backgroundColor: categoryColor(item.categoryName).borderColor,
               }}
             />
           </div>

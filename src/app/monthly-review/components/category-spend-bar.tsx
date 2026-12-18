@@ -1,4 +1,4 @@
-import { getCategoryColor } from "@/lib/category-color";
+import { useCategoryColor } from "@/components/category-colors";
 import { formatNok } from "../monthly-review-manager.utils";
 
 type CategorySpend = {
@@ -14,6 +14,7 @@ export function CategorySpendBar({
   categories: CategorySpend[];
   total: number;
 }) {
+  const categoryColor = useCategoryColor();
   if (categories.length === 0 || total <= 0) {
     return (
       <p className="text-xs text-muted-foreground">
@@ -27,7 +28,7 @@ export function CategorySpendBar({
       <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-muted">
         {categories.map((category, index) => {
           const percent = (category.spendNok / total) * 100;
-          const color = getCategoryColor(category.categoryName);
+          const color = categoryColor(category.categoryName);
 
           return (
             <div
@@ -45,7 +46,7 @@ export function CategorySpendBar({
 
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         {categories.map((category, index) => {
-          const color = getCategoryColor(category.categoryName);
+          const color = categoryColor(category.categoryName);
 
           return (
             <div

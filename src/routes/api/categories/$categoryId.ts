@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { categoryColorHueSchema } from "@/lib/category-color";
 import { prisma } from "@/lib/prisma";
 
 const updateCategorySchema = z.object({
   name: z.string().trim().min(1),
   classifierHint: z.string().trim().optional().nullable(),
+  colorHue: categoryColorHueSchema.nullable().optional(),
 });
 
 export const Route = createFileRoute("/api/categories/$categoryId")({
@@ -38,6 +40,7 @@ export const Route = createFileRoute("/api/categories/$categoryId")({
             data: {
               name: parsed.data.name,
               classifierHint,
+              colorHue: parsed.data.colorHue,
             },
           });
 

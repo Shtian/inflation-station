@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { getCategoryColor } from "@/lib/category-color";
+import { useCategoryColor } from "@/components/category-colors";
 import { cn } from "@/lib/utils";
 import {
   averageSpend,
@@ -83,6 +83,7 @@ export function CategoryShareMap({
   canHide,
   onHide,
 }: CategoryShareMapProps) {
+  const categoryColor = useCategoryColor();
   const containerRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<Size | null>(null);
   const [anchor, setAnchor] = useState<TooltipAnchor | null>(null);
@@ -127,7 +128,7 @@ export function CategoryShareMap({
         const labels = fitLabels(name, width, height);
         const color =
           item.kind === "category"
-            ? getCategoryColor(name)
+            ? categoryColor(name)
             : {
                 backgroundColor: OTHER_FILL,
                 lightTextColor: undefined,

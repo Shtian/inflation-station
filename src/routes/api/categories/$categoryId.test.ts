@@ -179,4 +179,54 @@ describe("PATCH /api/categories/[categoryId]", () => {
       data: { name: "Commute", classifierHint: null },
     });
   });
+
+  function patchCategory(body: unknown) {
+    return PATCH(
+      new Request("http://localhost/api/categories/cat-1", {
+        method: "PATCH",
+        headers: {
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(body),
+      }),
+      { categoryId: "cat-1" },
+    );
+  }
+
+  it("stores a color hue override", async () => {
+    updateMock.mockResolvedValueOnce({ id: "cat-1", name: "Commute" });
+
+    const response = await patchCategory({ name: "Commute", colorHue: 120 });
+
+    expect(response.status).toBe(200);
+    expect(updateMock).toHaveBeenCalledWith({
+      where: { id: "cat-1" },
+      data: { name: "Commute", classifierHint: undefined, colorHue: 120 },
+    });
+  });
+
+  it("resets the color hue to automatic when given null", async () => {
+    updateMock.mockResolvedValueOnce({ id: "cat-1", name: "Commute" });
+
+    const response = await patchCategory({ name: "Commute", colorHue: null });
+
+    expect(response.status).toBe(200);
+    expect(updateMock).toHaveBeenCalledWith({
+      where: { id: "cat-1" },
+      data: { name: "Commute", classifierHint: undefined, colorHue: null },
+    });
+  });
+
+  it.each([360, -1, 12.5, "120"])(
+    "returns 400 for color hue %j",
+    async (colorHue) => {
+      const response = await patchCategory({ name: "Commute", colorHue });
+
+      expect(response.status).toBe(400);
+      expect(updateMock).not.toHaveBeenCalled();
+      await expect(response.json()).resolves.toMatchObject({
+        error: "INVALID_CATEGORY_PAYLOAD",
+      });
+    },
+  );
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import type { CategoryKind } from "@prisma/client";
+import { useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -21,6 +22,7 @@ import {
 import { RulesManagementSection } from "./components/rules-management-section";
 
 export function CategoriesManager() {
+  const router = useRouter();
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryRules, setCategoryRules] = useState<CategoryRule[]>([]);
@@ -37,6 +39,9 @@ export function CategoriesManager() {
     null,
   );
   const [editCategoryName, setEditCategoryName] = useState("");
+  const [editCategoryColorHue, setEditCategoryColorHue] = useState<
+    number | null
+  >(null);
   const [hintDraft, setHintDraft] = useState<HintDraft | null>(null);
   const dispatchHint = useCallback((action: HintDraftAction) => {
     setHintDraft((draft) => draft && reduceHintDraft(draft, action));
@@ -154,7 +159,7 @@ export function CategoriesManager() {
     setNewCategoryClassifierHint("");
     setBusyKey(null);
     toast.success("Kategori lagt til.");
-    await loadData();
+    await Promise.all([loadData(), router.invalidate()]);
   }
 
   async function deleteCategory(categoryId: string) {
@@ -178,12 +183,13 @@ export function CategoriesManager() {
 
     setBusyKey(null);
     toast.success("Kategori fjernet.");
-    await loadData();
+    await Promise.all([loadData(), router.invalidate()]);
   }
 
   function startRenameCategory(category: Category) {
     setEditingCategoryId(category.id);
     setEditCategoryName(category.name);
+    setEditCategoryColorHue(category.colorHue);
     setHintDraft(openHintDraft(category));
     setError(null);
   }
@@ -191,6 +197,7 @@ export function CategoriesManager() {
   function cancelRenameCategory() {
     setEditingCategoryId(null);
     setEditCategoryName("");
+    setEditCategoryColorHue(null);
     setHintDraft(null);
   }
 
@@ -211,6 +218,7 @@ export function CategoriesManager() {
       body: JSON.stringify({
         name: editCategoryName.trim(),
         classifierHint: hintDraft ? hintDraftPayload(hintDraft) : undefined,
+        colorHue: editCategoryColorHue,
       }),
     });
     const body = await response.json().catch(() => null);
@@ -224,7 +232,7 @@ export function CategoriesManager() {
     setBusyKey(null);
     cancelRenameCategory();
     toast.success("Kategori oppdatert.");
-    await loadData();
+    await Promise.all([loadData(), router.invalidate()]);
   }
 
   async function createRule() {
@@ -349,6 +357,7 @@ export function CategoriesManager() {
             onNewCategoryClassifierHintChange={setNewCategoryClassifierHint}
             editingCategoryId={editingCategoryId}
             editCategoryName={editCategoryName}
+            editCategoryColorHue={editCategoryColorHue}
             hintDraft={hintDraft}
             onHintAction={dispatchHint}
             onCreateCategory={createCategory}
@@ -356,6 +365,7 @@ export function CategoriesManager() {
             onStartRenameCategory={startRenameCategory}
             onCancelRenameCategory={cancelRenameCategory}
             onEditCategoryNameChange={setEditCategoryName}
+            onEditCategoryColorHueChange={setEditCategoryColorHue}
             onRenameCategory={renameCategory}
           />
         </TabsContent>

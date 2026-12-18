@@ -19,6 +19,7 @@ export const Route = createFileRoute("/api/categories")({
             name: true,
             kind: true,
             classifierHint: true,
+            colorHue: true,
           },
           orderBy: [{ name: "asc" }, { id: "asc" }],
         });

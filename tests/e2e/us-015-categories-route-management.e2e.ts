@@ -6,6 +6,7 @@ type Category = {
   kind: "EXPENSE" | "INCOME" | "TRANSFER";
   accountId: string | null;
   classifierHint: string | null;
+  colorHue?: number | null;
 };
 
 type CategoryRule = {
@@ -506,7 +507,11 @@ async function stubHintEditorRoutes(
   hintGuess?: () => HintGuessBody | Promise<HintGuessBody>,
 ) {
   let categories = initialCategories;
-  const patches: { name: string; classifierHint: string | null }[] = [];
+  const patches: {
+    name: string;
+    classifierHint: string | null;
+    colorHue?: number | null;
+  }[] = [];
 
   await stubHintGuess(page, hintGuess);
   await page.route("**/api/accounts", async (route) => {
@@ -524,10 +529,7 @@ async function stubHintEditorRoutes(
       return;
     }
     const categoryId = request.url().split("/").at(-1) ?? "";
-    const payload = request.postDataJSON() as {
-      name: string;
-      classifierHint: string | null;
-    };
+    const payload = request.postDataJSON() as (typeof patches)[number];
     patches.push(payload);
     categories = categories.map((category) =>
       category.id === categoryId ? { ...category, ...payload } : category,
@@ -884,4 +886,54 @@ test("offers a retry when the AI suggestion fails", async ({ page }) => {
   await expect(hint).toHaveValue("Groceries and food shopping. Rema, Kiwi");
   await expect(dialog.getByText("Kunne ikke hente AI-forslag.")).toHaveCount(0);
   expect(guessRequests).toHaveLength(2);
+});
+
+test("overrides a category's color with a chosen hue and resets it to automatic", async ({
+  page,
+}) => {
+  const patches = await stubHintEditorRoutes(
+    page,
+    [
+      {
+        id: "cat-food",
+        name: "Food",
+        kind: "EXPENSE",
+        accountId: null,
+        classifierHint: "Foodora, Wolt",
+        colorHue: null,
+      },
+    ],
+    () => ({ transactionCount: 0, merchants: [] }),
+  );
+  const foodBadge = page
+    .getByRole("row", { name: /Food/ })
+    .getByText("Food", { exact: true });
+
+  await page.goto("/categories");
+  let dialog = await openEditDialog(page, "Food");
+  const colors = dialog.getByRole("radiogroup", { name: "Farge" });
+
+  await expect(colors.getByRole("radio", { name: "Automatisk" })).toBeChecked();
+  await colors.getByRole("radio", { name: "Oliven" }).check();
+  await expect(
+    dialog.getByRole("slider", { name: "Egendefinert nyanse" }),
+  ).toHaveValue("120");
+  await dialog.getByRole("button", { name: "Lagre" }).click();
+
+  await expect(
+    page.locator("[data-sonner-toast]", { hasText: "Kategori oppdatert." }),
+  ).toBeVisible();
+  expect(patches.at(-1)).toEqual({
+    name: "Food",
+    classifierHint: "Foodora, Wolt",
+    colorHue: 120,
+  });
+  await expect(foodBadge).toHaveCSS("background-color", "oklch(0.64 0.14 120)");
+
+  dialog = await openEditDialog(page, "Food");
+  await expect(dialog.getByRole("radio", { name: "Oliven" })).toBeChecked();
+  await dialog.getByRole("radio", { name: "Automatisk" }).check();
+  await dialog.getByRole("button", { name: "Lagre" }).click();
+
+  await expect.poll(() => patches.at(-1)?.colorHue).toBeNull();
 });
