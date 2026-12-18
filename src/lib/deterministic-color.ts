@@ -199,9 +199,17 @@ export function getDeterministicColorFromText(
   text: string,
   variation: DeterministicColorVariation = "muted",
 ): DeterministicColor {
+  return getDeterministicColorFromHue(
+    hashText(normalizeText(text)) % HUE_RANGE,
+    variation,
+  );
+}
+
+export function getDeterministicColorFromHue(
+  hue: number,
+  variation: DeterministicColorVariation = "muted",
+): DeterministicColor {
   const profile = COLOR_PROFILES[variation];
-  const normalized = normalizeText(text);
-  const hue = hashText(normalized) % HUE_RANGE;
   const saturation = Number((profile.chroma * 100).toFixed(4));
   const lightness = profile.lightness;
   const backgroundRgb = oklchToRgb(hue, profile.chroma, lightness);

@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
-import { getDeterministicColorFromText } from "./deterministic-color";
+import {
+  getDeterministicColorFromHue,
+  getDeterministicColorFromText,
+} from "./deterministic-color";
 
 describe("getDeterministicColorFromText", () => {
   it("returns the same color values for the same text", () => {
@@ -56,5 +59,31 @@ describe("getDeterministicColorFromText", () => {
     const mattePastel = getDeterministicColorFromText("Loan", "mattePastel");
 
     expect(mattePastel.lightTextColor).not.toBe("#111827");
+  });
+});
+
+describe("getDeterministicColorFromHue", () => {
+  it("builds the profile color around the given hue", () => {
+    const color = getDeterministicColorFromHue(120);
+
+    expect(color.hue).toBe(120);
+    expect(color.saturation).toBe(14);
+    expect(color.lightness).toBe(64);
+    expect(color.backgroundColor).toBe("oklch(64% 0.14 120 / 1)");
+    expect(color.borderColor).toBe("oklch(54% 0.14 120 / 1)");
+  });
+
+  it("matches the text color when given the hue the text hashes to", () => {
+    expect(getDeterministicColorFromText("Loan").hue).toBe(43);
+    expect(getDeterministicColorFromHue(43)).toEqual(
+      getDeterministicColorFromText("Loan"),
+    );
+  });
+
+  it("applies the requested variation profile", () => {
+    const pastel = getDeterministicColorFromHue(200, "mattePastel");
+
+    expect(pastel.backgroundColor).toBe("oklch(82% 0.08 200 / 1)");
+    expect(pastel.lightContrastRatio).toBeGreaterThanOrEqual(7);
   });
 });

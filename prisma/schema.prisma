@@ -61,6 +61,7 @@ model Category {
   name                    String                   @unique
   kind                    CategoryKind             @default(EXPENSE)
   classifierHint          String?
+  colorHue                Int?
   transactions            Transaction[]
   categoryRules           CategoryRule[]
   categorizationSuggestions CategorizationSuggestion[]
